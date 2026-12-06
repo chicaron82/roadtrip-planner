@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Location, Vehicle, TripSettings, TripSummary } from '../../types';
 import { parseStateFromURL } from '../../lib/url';
+import { formatLocalYMD } from '../../lib/utils';
 import { saveLastOrigin, getLastOrigin } from '../../lib/storage';
 import { getAdaptiveDefaults } from '../../lib/user-profile';
 import { parsePresetFromURL } from '../../lib/style-presets';
@@ -72,7 +73,7 @@ export function useURLHydration({
       const departureDateTime = new Date(
         arrivalDateTime.getTime() - summary.totalDurationMinutes * 60 * 1000
       );
-      const newDepDate = departureDateTime.toISOString().split('T')[0];
+      const newDepDate = formatLocalYMD(departureDateTime);
       const newDepTime = departureDateTime.toTimeString().slice(0, 5);
       
       if (newDepDate !== settings.departureDate || newDepTime !== settings.departureTime) {

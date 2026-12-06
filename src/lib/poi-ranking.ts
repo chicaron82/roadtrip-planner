@@ -1,5 +1,6 @@
 import type { POISuggestion, RouteSegment, TripPreference } from '../types';
 import * as SunCalc from 'suncalc';
+import { formatLocalYMD } from './utils';
 import { haversineDistance, distanceToRoute, estimateDetourTime } from './geo-utils';
 import {
   getLocalTod, MAX_CORRIDOR_KM,
@@ -99,7 +100,7 @@ function rankPOI(
   let isGoldenHour = poi.isGoldenHour || false;
   if (!isGoldenHour && estimatedArrivalTime) {
     const arrTimeMs = estimatedArrivalTime.getTime();
-    const dateStr = estimatedArrivalTime.toISOString().split('T')[0];
+    const dateStr = formatLocalYMD(estimatedArrivalTime);
     const latRounded = Math.round(poi.lat * 10) / 10;
     const lngRounded = Math.round(poi.lng * 10) / 10;
     const cacheKey = `${dateStr}_${latRounded}_${lngRounded}`;

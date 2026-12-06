@@ -21,6 +21,7 @@ import type { TripSummary, TripSettings } from '../../types';
 import type { SuggestedStop } from '../../lib/stop-suggestions';
 import type { GhostCarInput } from '../../lib/canonical-trip';
 import { buildTimedTimeline } from '../../lib/trip-timeline';
+import { formatLocalYMD } from '../../lib/utils';
 import type { TimedEvent } from '../../lib/trip-timeline';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -127,7 +128,7 @@ export function useGhostCar(
 
     const startTime = summary.days?.[0]?.totals?.departureTime
       ? new Date(summary.days[0].totals.departureTime)
-      : new Date((settings.departureDate ?? new Date().toISOString().slice(0, 10)) + 'T09:00:00');
+      : new Date((settings.departureDate ?? formatLocalYMD()) + 'T09:00:00');
 
     const accepted = suggestions.filter(s => s.accepted);
 

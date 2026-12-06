@@ -4,6 +4,7 @@ import type { BudgetRemaining } from './split-by-days-policies';
 import type { ProcessedSegment } from './segment-processor';
 import { createEmptyDay, finalizeTripDay, ceilToNearest, labelTransitDay } from './day-builder';
 import { lngToIANA, parseLocalDateInTZ } from '../trip-timezone';
+import { formatLocalYMD } from '../utils';
 import {
   computeSmartDepartureHour,
   createDefaultOvernight,
@@ -180,7 +181,7 @@ export function maybeInsertRoundTripMidpointDays({
   const returnDepTz = lngToIANA(processedSegments[segmentIndex].from.lng);
   const returnDateStr = (() => {
     const d = new Date(outboundArrivalBase.getTime() + (freeDaysCount + freeDayOffset) * 24 * 60 * 60 * 1000);
-    return d.toISOString().split('T')[0];
+    return formatLocalYMD(d);
   })();
   currentDate = parseLocalDateInTZ(returnDateStr, formatHour(returnDepHour), returnDepTz);
 
@@ -188,7 +189,7 @@ export function maybeInsertRoundTripMidpointDays({
   if (currentDate < earliestReturnDep) {
     const nextReturnDateStr = (() => {
       const d = new Date(currentDate.getTime() + 24 * 60 * 60 * 1000);
-      return d.toISOString().split('T')[0];
+      return formatLocalYMD(d);
     })();
     currentDate = parseLocalDateInTZ(nextReturnDateStr, formatHour(returnDepHour), returnDepTz);
   }

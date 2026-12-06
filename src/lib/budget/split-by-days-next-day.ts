@@ -2,6 +2,7 @@ import type { TripDay, TripSettings } from '../../types';
 import type { ProcessedSegment } from './segment-processor';
 import { createEmptyDay } from './day-builder';
 import { lngToIANA, parseLocalDateInTZ } from '../trip-timezone';
+import { formatLocalYMD } from '../utils';
 import {
   computeSmartDepartureHour,
   formatHour,
@@ -35,7 +36,7 @@ export function buildNextDrivingDay({
   const depHour = computeSmartDepartureHour(settings, nextDayHours);
   const overnightSeg = currentDay.segments[currentDay.segments.length - 1];
   const depTz = overnightSeg ? lngToIANA(overnightSeg.to.lng) : undefined;
-  const arrivalDateStr = estimatedDayArrival.toISOString().split('T')[0];
+  const arrivalDateStr = formatLocalYMD(estimatedDayArrival);
   let nextDayCandidate = depTz
     ? parseLocalDateInTZ(arrivalDateStr, formatHour(depHour), depTz)
     : (() => {
@@ -47,7 +48,7 @@ export function buildNextDrivingDay({
   const earliestDeparture = new Date(estimatedDayArrival.getTime() + MIN_REST_HOURS * 60 * 60 * 1000);
   if (nextDayCandidate < earliestDeparture) {
     const nextDateObj = new Date(nextDayCandidate.getTime() + 24 * 60 * 60 * 1000);
-    const nextDateStr = nextDateObj.toISOString().split('T')[0];
+    const nextDateStr = formatLocalYMD(nextDateObj);
     nextDayCandidate = depTz
       ? parseLocalDateInTZ(nextDateStr, formatHour(depHour), depTz)
       : (() => {

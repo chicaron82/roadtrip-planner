@@ -7,6 +7,7 @@ import {
   setActiveJournalId,
 } from '../../lib/journal-storage';
 import { clearActiveSession } from '../../lib/storage';
+import { formatLocalYMD } from '../../lib/utils';
 
 export type ViewMode = 'plan' | 'journal';
 
@@ -179,8 +180,8 @@ export function useJournal({
     const lastArrival = visitedEntries[0]?.actualArrival;
     const now = new Date();
     const actualEnd = lastArrival
-      ? new Date(lastArrival).toISOString().slice(0, 10)
-      : now.toISOString().slice(0, 10);
+      ? formatLocalYMD(new Date(lastArrival))
+      : formatLocalYMD(now);
 
     const finalized: TripJournal = {
       ...activeJournal,

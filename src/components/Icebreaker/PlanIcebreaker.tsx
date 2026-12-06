@@ -20,6 +20,7 @@ import { DateRangePicker } from '../UI/DateRangePicker';
 import { ClockPicker } from '../UI/ClockPicker';
 import { TripDNAStrand } from './TripDNAStrand';
 import { getLastOrigin } from '../../lib/storage';
+import { formatLocalYMD } from '../../lib/utils';
 
 interface PlanIcebreakerProps {
   onComplete: (prefill: IcebreakerPrefill) => void;
@@ -42,7 +43,7 @@ export function PlanIcebreaker({ onComplete, onEscape }: PlanIcebreakerProps) {
   const [showAddStop, setShowAddStop] = useState(false);
 
   // Q2
-  const today = new Date().toISOString().slice(0, 10);
+  const today = formatLocalYMD();
   const [departureDate, setDepartureDate] = useState('');
   const [returnDate, setReturnDate] = useState('');
   const [departureTime, setDepartureTime] = useState('09:00');

@@ -2,6 +2,7 @@ import type { RouteSegment, TripDay, TripSettings } from '../../types';
 import type { ProcessedSegment } from './segment-processor';
 import type { StrategicFuelStop } from '../fuel-stops';
 import { findPreferredHubInWindow } from '../hub-cache';
+import { formatLocalYMD } from '../utils';
 
 /**
  * Round a value UP to the nearest increment.
@@ -55,7 +56,7 @@ export function labelTransitDay(day: TripDay, originalSegments: RouteSegment[]):
  * Create an empty day structure.
  */
 export function createEmptyDay(dayNumber: number, date: Date): TripDay {
-  const dateStr = date.toISOString().split('T')[0];
+  const dateStr = formatLocalYMD(date);
   const dateFormatted = date.toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',

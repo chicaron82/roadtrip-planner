@@ -5,6 +5,7 @@ import { createEmptyDay, finalizeTripDay, labelTransitDay } from './day-builder'
 import { getTimezoneOffset, getTimezoneName } from './timezone';
 import { findHubInWindow } from '../hub-cache';
 import { getTripStartTime, lngToIANA, parseLocalDateInTZ } from '../trip-timezone';
+import { formatLocalYMD } from '../utils';
 import {
   type BudgetRemaining,
   computeSmartDepartureHour,
@@ -241,7 +242,7 @@ export function splitTripByDays(
       const overnightDepHour = computeSmartDepartureHour(settings, overnightNextDayHours);
       // Use the overnight stop's timezone (not browser-local) for the departure time.
       const overnightDepTz = lngToIANA(segment.to.lng);
-      const overnightDateStr = currentDate.toISOString().split('T')[0];
+      const overnightDateStr = formatLocalYMD(currentDate);
       currentDate = parseLocalDateInTZ(overnightDateStr, formatHour(overnightDepHour), overnightDepTz);
 
       currentDay = createEmptyDay(dayNumber, currentDate);
