@@ -48,7 +48,7 @@ export function AdventureRadiusLayer({ lat, lng, radiusKm }: AdventureRadiusLaye
       ],
       { padding: [48, 48], animate: true, duration: 0.6 },
     );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: refit map only when circle center/radius changes; map instance is stable
   }, [lat, lng, radiusKm]);
 
   return (

@@ -55,7 +55,7 @@ export function useURLHydration({
         }
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: one-time URL/origin hydration on mount
   }, []);
 
   // Persist origin whenever user sets a valid one

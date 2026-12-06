@@ -61,7 +61,7 @@ export function useMapPresentationModel({
     prevGeomRef.current = routeGeometry;
 
     if (!routeGeometry) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: resets marker stagger phase when route is cleared
       setMarkerPhase(0);
       return;
     }

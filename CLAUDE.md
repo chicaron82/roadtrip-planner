@@ -128,6 +128,8 @@ Three `eslint-disable react-hooks` sites are deliberate (`64dfbba`):
 `LocationSearchInput` (value→query mirror), `useWorkshopPresets`
 (travelers→rooms), `useVehicleFormState` (mount init + derive). They work;
 the suppressions are honest documentation of intentional patterns, not debt.
+(Additional one-shot mount/reset `react-hooks` suppressions across `src/` carry
+inline `-- intentional:` rationales too.)
 
 Revisit ONLY if adopting the React Compiler — and write component tests for
 LocationSearchInput and the vehicle form *first*, before touching them.

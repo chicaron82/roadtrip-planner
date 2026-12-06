@@ -75,7 +75,7 @@ export function useCalculationMessages(
 
   useEffect(() => {
     if (!isCalculating) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: resets message index when calculation finishes
       setIndex(0);
       return;
     }

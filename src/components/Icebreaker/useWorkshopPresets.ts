@@ -126,7 +126,7 @@ export function useWorkshopPresets({
   useEffect(() => {
     if (isFirstAvoidBordersRender.current) { isFirstAvoidBordersRender.current = false; return; }
     onSettingsLiveChange?.({ avoidBorders });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-trigger only when avoidBorders toggles
   }, [avoidBorders]);
 
   const isFirstPaceRender = useRef(true);
@@ -134,7 +134,7 @@ export function useWorkshopPresets({
     if (isFirstPaceRender.current) { isFirstPaceRender.current = false; return; }
     const selectedPaceForEffect = PACE_OPTIONS.find(p => p.pace === pace)!;
     onSettingsLiveChange?.({ maxDriveHours: selectedPaceForEffect.hours });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-trigger only when pace changes
   }, [pace]);
   const [budgetEnabled, setBudgetEnabled] = useState(initialSettings.budgetMode === 'plan-to-budget');
   const [budgetAmount, setBudgetAmount] = useState(

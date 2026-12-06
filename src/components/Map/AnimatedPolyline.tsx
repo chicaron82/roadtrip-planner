@@ -30,7 +30,7 @@ export function AnimatedPolyline({
 
     // Reset and start animation when positions change.
     // React 18+ batches these synchronous setState calls in effects — no cascading renders.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: resets polyline draw state synchronously when positions change
     setVisiblePositions([]);
     setIsAnimating(true);
 

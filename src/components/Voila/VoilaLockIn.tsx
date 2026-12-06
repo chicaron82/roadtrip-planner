@@ -30,7 +30,7 @@ export function VoilaLockIn({ title, onComplete }: VoilaLockInProps) {
   useEffect(() => {
     const timer = setTimeout(dismiss, HOLD_MS);
     return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: one-shot lock-in hold timer on mount
   }, []);
 
   return (

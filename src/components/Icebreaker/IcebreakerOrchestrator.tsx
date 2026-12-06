@@ -128,7 +128,7 @@ export function useIcebreakerOrchestrator(
   // Trigger background calculation when Estimate Workshop opens.
   useEffect(() => {
     if (estimateWorkshopActive) calculateAndDiscover();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: fire once when estimateWorkshopActive flips true
   }, [estimateWorkshopActive]);
 
   /** Called when the Four-Beat Arc voilà bloom completes — mounts VoilaScreen. */

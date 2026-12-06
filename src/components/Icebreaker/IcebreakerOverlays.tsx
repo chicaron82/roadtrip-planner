@@ -56,7 +56,7 @@ export interface IcebreakerOverlayProps {
 export function IcebreakerOverlays(p: IcebreakerOverlayProps) {
   const handleAdventurePreviewChange = useCallback(
     (lat: number, lng: number, radiusKm: number) => p.setAdventurePreview({ lat, lng, radiusKm }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: only depends on stable p.setAdventurePreview callback
     [p.setAdventurePreview],
   );
 

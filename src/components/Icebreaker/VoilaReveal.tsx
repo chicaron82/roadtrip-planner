@@ -50,7 +50,7 @@ export function VoilaReveal({
     const hold = isMobileViewport() ? HOLD_MOBILE : HOLD_DESKTOP;
     const id = setTimeout(dismiss, hold);
     return () => clearTimeout(id);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: one-shot auto-dismiss timer on mount
   }, []);
 
   const days = summary.drivingDays;

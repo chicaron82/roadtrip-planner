@@ -88,7 +88,7 @@ export function useSessionLifecycle({
       await calculateRef.current();
       setTripConfirmed(true);
     }, 0);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: one-time session auto-restore on mount
   }, []);
 
   // ── 4. History Restore ─────────────────────────────────────────────────────

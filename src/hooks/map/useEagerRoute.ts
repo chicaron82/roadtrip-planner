@@ -39,7 +39,7 @@ export function useEagerRoute(locations: Location[]): [number, number][] | null 
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: coordsKey serializes locations coords to avoid redundant fetches
   }, [coordsKey]);
 
   return previewGeometry;
