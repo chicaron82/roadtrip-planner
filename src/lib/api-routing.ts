@@ -36,8 +36,10 @@ export async function fetchRouteGeometry(locations: Location[]): Promise<[number
   const waypoints = valid.map(l => `${l.lng},${l.lat}`).join(';');
   try {
     const response = await fetch(
-      `${OSRM_BASE}/route/v1/driving/${waypoints}?overview=simplified&geometries=geojson&steps=false`
+      `${OSRM_BASE}/route/v1/driving/${waypoints}?overview=simplified&geometries=geojson&steps=false`,
+      { signal: AbortSignal.timeout(15_000) }
     );
+    if (!response.ok) return null;
     const data = await response.json();
     if (data.code !== 'Ok' || !data.routes?.length) return null;
     return data.routes[0].geometry.coordinates.map((c: number[]) => [c[1], c[0]]) as [number, number][];

@@ -23,7 +23,8 @@ interface NominatimResult {
 
 export async function searchWithNominatim(query: string): Promise<GeocodingResult[]> {
   const response = await fetch(
-    `${PROVIDER_URLS.nominatim}/search?q=${encodeURIComponent(query)}&format=json&limit=5&addressdetails=1`
+    `${PROVIDER_URLS.nominatim}/search?q=${encodeURIComponent(query)}&format=json&limit=5&addressdetails=1`,
+    { signal: AbortSignal.timeout(10_000) }
   );
   if (!response.ok) return [];
   const data: NominatimResult[] = await response.json();

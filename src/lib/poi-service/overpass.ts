@@ -23,6 +23,7 @@ export async function executeOverpassQuery(query: string): Promise<OverpassEleme
           'Content-Type': 'application/x-www-form-urlencoded',
         },
         body: `data=${encodeURIComponent(query)}`,
+        signal: AbortSignal.timeout(25_000),
       });
 
       if (response.status === 429 && attempt < MAX_RETRIES) {

@@ -58,35 +58,43 @@ export function useMapInteractions({
   }, [routeSummary]);
 
   const handleMapClick = useCallback(async (lat: number, lng: number) => {
+    const fallbackName = `Location at ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    let name = fallbackName;
     try {
       const response = await fetch(
-        `${NOMINATIM_BASE_URL}/reverse?format=json&lat=${lat}&lon=${lng}`
+        `${NOMINATIM_BASE_URL}/reverse?format=json&lat=${lat}&lon=${lng}`,
+        { signal: AbortSignal.timeout(8_000) }
       );
-      const data = await response.json();
-      const name = data.display_name || `Location at ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-
-      const originEmpty = !locations[0]?.name || locations[0].lat === 0;
-      const destEmpty =
-        !locations[locations.length - 1]?.name || locations[locations.length - 1].lat === 0;
-
-      if (originEmpty) {
-        setLocations(prev => prev.map((loc, i) => (i === 0 ? { ...loc, name, lat, lng } : loc)));
-      } else if (destEmpty) {
-        setLocations(prev =>
-          prev.map((loc, i) => (i === prev.length - 1 ? { ...loc, name, lat, lng } : loc))
-        );
+      if (response.ok) {
+        const data = await response.json();
+        if (data?.display_name) name = data.display_name;
       } else {
-        const newWaypoint: Location = {
-          id: `waypoint-${Date.now()}`,
-          name,
-          lat,
-          lng,
-          type: 'waypoint',
-        };
-        setLocations(prev => [...prev.slice(0, -1), newWaypoint, prev[prev.length - 1]]);
+        showToast({ message: 'Could not look up place name — pinned by coordinates.', type: 'warning', duration: 3500 });
       }
     } catch (err) {
       console.error('Failed to reverse geocode:', err);
+      showToast({ message: 'Could not look up place name — pinned by coordinates.', type: 'warning', duration: 3500 });
+    }
+
+    const originEmpty = !locations[0]?.name || locations[0].lat === 0;
+    const destEmpty =
+      !locations[locations.length - 1]?.name || locations[locations.length - 1].lat === 0;
+
+    if (originEmpty) {
+      setLocations(prev => prev.map((loc, i) => (i === 0 ? { ...loc, name, lat, lng } : loc)));
+    } else if (destEmpty) {
+      setLocations(prev =>
+        prev.map((loc, i) => (i === prev.length - 1 ? { ...loc, name, lat, lng } : loc))
+      );
+    } else {
+      const newWaypoint: Location = {
+        id: `waypoint-${Date.now()}`,
+        name,
+        lat,
+        lng,
+        type: 'waypoint',
+      };
+      setLocations(prev => [...prev.slice(0, -1), newWaypoint, prev[prev.length - 1]]);
     }
   }, [locations, setLocations]);
 
@@ -104,7 +112,7 @@ export function useMapInteractions({
     const waypoints = validLocations.slice(1, -1).map(locStr).join('|');
     let url = `https://www.google.com/maps/dir/?api=1&origin=${locStr(origin)}&destination=${locStr(destination)}`;
     if (waypoints) url += `&waypoints=${waypoints}`;
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener,noreferrer');
   }, [locations]);
 
   const copyShareLink = useCallback(async (shareUrl: string | null) => {

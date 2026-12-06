@@ -166,7 +166,8 @@ export async function searchNearbyPOIs(lat: number, lng: number, category: POICa
         const viewbox = `${lng-offset},${lat+offset},${lng+offset},${lat-offset}`;
         
         const response = await fetch(
-            `${NOMINATIM_BASE_URL}/search?q=${encodeURIComponent(query)}&format=json&limit=10&viewbox=${viewbox}&bounded=1&addressdetails=1`
+            `${NOMINATIM_BASE_URL}/search?q=${encodeURIComponent(query)}&format=json&limit=10&viewbox=${viewbox}&bounded=1&addressdetails=1`,
+            { signal: AbortSignal.timeout(10_000) }
         );
         if (!response.ok) return [];
 
