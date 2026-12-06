@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Location, Vehicle, TripSettings, TripSummary, TripBudget, Activity, DayType, OvernightStop } from '../types';
+import type { Location, Vehicle, TripSettings, TripSummary, TripDay, TripBudget, Activity, DayType, OvernightStop } from '../types';
 import type { CanonicalTripTimeline } from '../lib/canonical-trip';
 import { DEFAULT_BUDGET } from '../lib/budget';
 import { getDefaultVehicleId, getGarage, loadSettingsDefaults } from '../lib/storage';
@@ -108,6 +108,30 @@ export interface TripState {
   updateDayOvernight: (dayNumber: number, overnight: OvernightStop) => void;
 }
 
+function syncCanonicalDays(
+  timeline: CanonicalTripTimeline,
+  nextSummary: TripSummary,
+): CanonicalTripTimeline {
+  const days = nextSummary.days;
+  if (!days) return { ...timeline, summary: nextSummary };
+  const dayByNum = new Map(days.map(d => [d.dayNumber, d]));
+  const nextCanonicalDays = timeline.days.map(cd => {
+    const updated = dayByNum.get(cd.meta.dayNumber);
+    return updated && updated !== cd.meta ? { ...cd, meta: updated } : cd;
+  });
+  return { ...timeline, summary: nextSummary, days: nextCanonicalDays };
+}
+
+function patchDays(state: TripState, nextDays: TripDay[]): Partial<TripState> | TripState {
+  if (!state.summary || nextDays === state.summary.days) return state;
+  const nextSummary: TripSummary = { ...state.summary, days: nextDays };
+  if (!state.canonicalTimeline) return { summary: nextSummary };
+  return {
+    summary: nextSummary,
+    canonicalTimeline: syncCanonicalDays(state.canonicalTimeline, nextSummary),
+  };
+}
+
 export const useTripStore = create<TripState>((set) => ({
   locations: DEFAULT_LOCATIONS,
   vehicle: getInitialVehicle(),
@@ -163,7 +187,7 @@ export const useTripStore = create<TripState>((set) => ({
       // should ideally not happen but fallback
       return { summary: nextSummary };
     }
-    const nextTimeline = nextSummary ? { ...state.canonicalTimeline, summary: nextSummary } : null;
+    const nextTimeline = nextSummary ? syncCanonicalDays(state.canonicalTimeline, nextSummary) : null;
     return { summary: nextSummary, canonicalTimeline: nextTimeline };
   }),
   
@@ -172,40 +196,34 @@ export const useTripStore = create<TripState>((set) => ({
     return { canonicalTimeline: nextTimeline, summary: nextTimeline?.summary ?? state.summary };
   }),
 
-  // Helpers
+  // Helpers — every day mutation patches summary AND canonicalTimeline together so
+  // Print (which reads canonicalTimeline.days / summary) never drifts behind Step 3 edits.
   addDayActivity: (dayNumber, activity) => set(state => {
     if (!state.summary?.days) return state;
-    const nextDays = canonicalAddDayActivity(state.summary.days, dayNumber, activity);
-    return nextDays === state.summary.days ? state : { summary: { ...state.summary, days: nextDays } };
+    return patchDays(state, canonicalAddDayActivity(state.summary.days, dayNumber, activity));
   }),
   updateDayActivity: (dayNumber, activityIndex, activity) => set(state => {
     if (!state.summary?.days) return state;
-    const nextDays = canonicalUpdateDayActivity(state.summary.days, dayNumber, activityIndex, activity);
-    return nextDays === state.summary.days ? state : { summary: { ...state.summary, days: nextDays } };
+    return patchDays(state, canonicalUpdateDayActivity(state.summary.days, dayNumber, activityIndex, activity));
   }),
   removeDayActivity: (dayNumber, activityIndex) => set(state => {
     if (!state.summary?.days) return state;
-    const nextDays = canonicalRemoveDayActivity(state.summary.days, dayNumber, activityIndex);
-    return nextDays === state.summary.days ? state : { summary: { ...state.summary, days: nextDays } };
+    return patchDays(state, canonicalRemoveDayActivity(state.summary.days, dayNumber, activityIndex));
   }),
   updateDayNotes: (dayNumber, notes) => set(state => {
     if (!state.summary?.days) return state;
-    const nextDays = canonicalUpdateDayNotes(state.summary.days, dayNumber, notes);
-    return nextDays === state.summary.days ? state : { summary: { ...state.summary, days: nextDays } };
+    return patchDays(state, canonicalUpdateDayNotes(state.summary.days, dayNumber, notes));
   }),
   updateDayTitle: (dayNumber, title) => set(state => {
     if (!state.summary?.days) return state;
-    const nextDays = canonicalUpdateDayTitle(state.summary.days, dayNumber, title);
-    return nextDays === state.summary.days ? state : { summary: { ...state.summary, days: nextDays } };
+    return patchDays(state, canonicalUpdateDayTitle(state.summary.days, dayNumber, title));
   }),
   updateDayType: (dayNumber, dayType) => set(state => {
     if (!state.summary?.days) return state;
-    const nextDays = canonicalUpdateDayType(state.summary.days, dayNumber, dayType);
-    return nextDays === state.summary.days ? state : { summary: { ...state.summary, days: nextDays } };
+    return patchDays(state, canonicalUpdateDayType(state.summary.days, dayNumber, dayType));
   }),
   updateDayOvernight: (dayNumber, overnight) => set(state => {
     if (!state.summary?.days) return state;
-    const nextDays = canonicalUpdateOvernight(state.summary.days, dayNumber, overnight);
-    return nextDays === state.summary.days ? state : { summary: { ...state.summary, days: nextDays } };
+    return patchDays(state, canonicalUpdateOvernight(state.summary.days, dayNumber, overnight));
   }),
 }));
