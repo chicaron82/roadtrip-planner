@@ -11,6 +11,7 @@ import {
   getEventLabel,
   getWeatherEmoji,
 } from './trip-print-formatters';
+import { escapeHtml } from './utils';
 
 // ── Event HTML builder ───────────────────────────────────────────────────────
 
@@ -43,9 +44,9 @@ export function buildEventHTML(
         <div class="event-time">${formatTime(event.arrivalTime, event.timezone)}</div>
         <div class="event-body">
           <span class="event-emoji">${emoji}</span>
-          <strong>${label}</strong>
-          <span class="event-location">${event.locationHint}</span>
-          ${initialDriverName ? `<div class="driver-annotation">🚗 ${initialDriverName} driving</div>` : ''}
+          <strong>${escapeHtml(label)}</strong>
+          <span class="event-location">${escapeHtml(event.locationHint)}</span>
+          ${initialDriverName ? `<div class="driver-annotation">🚗 ${escapeHtml(initialDriverName)} driving</div>` : ''}
         </div>
       </div>
     `;
@@ -58,13 +59,13 @@ export function buildEventHTML(
       <div class="event-body">
         <div class="event-header">
           <span class="event-emoji">${emoji}</span>
-          <strong>${label}</strong>
-          ${event.type !== 'destination' ? `<span class="event-location">${event.locationHint}</span>` : ''}
+          <strong>${escapeHtml(label)}</strong>
+          ${event.type !== 'destination' ? `<span class="event-location">${escapeHtml(event.locationHint)}</span>` : ''}
         </div>
         <div class="event-timing">
           Arrive ${formatTime(event.arrivalTime, event.timezone)} · ${formatDuration(event.durationMinutes)}${showDepart ? ` · Depart ${formatTime(event.departureTime, event.timezone)}` : ''}
         </div>
-        ${swapDriverName ? `<div class="swap-annotation">🔁 Driver swap — ${swapDriverName}</div>` : ''}
+        ${swapDriverName ? `<div class="swap-annotation">🔁 Driver swap — ${escapeHtml(swapDriverName)}</div>` : ''}
       </div>
     </div>
   `;
@@ -83,7 +84,7 @@ export function buildSegmentHTML(
   const isOvernight = segment.stopType === 'overnight';
 
   const activityHTML = segment.activity
-    ? `<span class="activity">${getActivityEmoji(segment.activity.category)} ${segment.activity.name}${segment.activity.durationMinutes ? ` (${segment.activity.durationMinutes} min)` : ''}</span>`
+    ? `<span class="activity">${getActivityEmoji(segment.activity.category)} ${escapeHtml(segment.activity.name)}${segment.activity.durationMinutes ? ` (${segment.activity.durationMinutes} min)` : ''}</span>`
     : '';
 
   const weatherHTML = segment.weather
@@ -96,13 +97,13 @@ export function buildSegmentHTML(
   else if (segment.stopType === 'meal') stopLabel = '🍽️ Meal';
   else if (segment.stopType === 'break') stopLabel = '☕ Break';
 
-  const driverLabel = driverName ? ` [${driverName}]` : '';
+  const driverLabel = driverName ? ` [${escapeHtml(driverName)}]` : '';
 
   return `
     <div class="segment ${isFuelStop ? 'fuel-stop' : ''} ${isFirst ? 'first-segment' : ''}">
       <div class="seg-time">${time}</div>
       <div class="seg-body">
-        <strong>${segment.to.name}</strong>
+        <strong>${escapeHtml(segment.to.name)}</strong>
         <span class="seg-stats">${formatDistance(segment.distanceKm, units)} • ${formatDriveTime(segment.durationMinutes)} • ${formatCurrency(segment.fuelCost)} fuel${driverLabel}</span>
         ${stopLabel ? `<span class="seg-stop">${stopLabel}${segment.stopDuration ? ` (${segment.stopDuration} min)` : ''}</span>` : ''}
         ${activityHTML}

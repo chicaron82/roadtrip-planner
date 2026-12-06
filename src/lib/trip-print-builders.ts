@@ -18,6 +18,7 @@ import { buildDayHTML } from './trip-print-day';
 import { PRINT_STYLES } from './trip-print-styles';
 import { buildCoverPageHTML } from './trip-print-cover';
 import { analyzeFeasibility } from './feasibility';
+import { escapeHtml } from './utils';
 
 /**
  * Compute per-driver stats that account for mid-segment swaps.
@@ -256,7 +257,7 @@ export function buildPrintHTML(
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>${tripTitle} — Trip Itinerary</title>
+  <title>${escapeHtml(tripTitle)} — Trip Itinerary</title>
   <style>${PRINT_STYLES}</style>
 </head>
 <body>

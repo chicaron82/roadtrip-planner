@@ -13,6 +13,7 @@ import { buildEventHTML, buildSegmentHTML } from './trip-print-event';
 import { buildHotelHTML } from './trip-print-hotel';
 import { buildJournalHTML } from './trip-print-journal';
 import { buildBudgetHTML } from './trip-print-budget';
+import { escapeHtml } from './utils';
 
 // ── Private helpers ──────────────────────────────────────────────────────────
 
@@ -111,7 +112,7 @@ export function buildDayHTML(
   const tzAfterDriveIndex = new Map<number, string>(
     day.timezoneChanges.map(c => [
       c.afterSegmentIndex,
-      `<div class="tz-alert">⏰ ${c.message}</div>`,
+      `<div class="tz-alert">⏰ ${escapeHtml(c.message)}</div>`,
     ])
   );
 
@@ -160,12 +161,12 @@ export function buildDayHTML(
     specialContent = `
       <div class="flexible-day">
         🔀 Flexible Day
-        ${selected ? `— Selected: <strong>${selected.name}</strong>` : '— Options available'}
+        ${selected ? `— Selected: <strong>${escapeHtml(selected.name)}</strong>` : '— Options available'}
       </div>
     `;
   }
 
-  const notesHTML = day.notes ? `<div class="day-notes">📝 ${day.notes}</div>` : '';
+  const notesHTML = day.notes ? `<div class="day-notes">📝 ${escapeHtml(day.notes)}</div>` : '';
   const journalHTML = buildJournalHTML(journalEntries, quickCaptures);
   const budgetHTML = buildBudgetHTML(day, tripBudgetRemaining);
 
@@ -198,9 +199,9 @@ export function buildDayHTML(
   return `
     <div class="day-section">
       <div class="day-header">
-        <h2>🗓️ Day ${day.dayNumber} — ${dateLabel}</h2>
-        ${day.title ? `<div class="day-title">🚗 ${day.title}</div>` : ''}
-        <div class="day-route">Route: ${routeLabel}</div>
+        <h2>🗓️ Day ${day.dayNumber} — ${escapeHtml(dateLabel)}</h2>
+        ${day.title ? `<div class="day-title">🚗 ${escapeHtml(day.title)}</div>` : ''}
+        <div class="day-route">Route: ${escapeHtml(routeLabel)}</div>
         <div class="day-stats">${statsLine}</div>
       </div>
       ${hotelHTML}

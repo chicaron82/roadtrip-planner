@@ -1,6 +1,13 @@
 import type { JournalEntry, QuickCapture } from '../types';
 import { escapeHtml } from './utils';
 
+const SAFE_IMAGE_DATA_URL = /^data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=\s]+$/;
+
+function safePhotoImg(dataUrl: string, caption?: string): string {
+  if (!SAFE_IMAGE_DATA_URL.test(dataUrl)) return '';
+  return `<img src="${escapeHtml(dataUrl)}" alt="${escapeHtml(caption || '')}" />`;
+}
+
 // ── Journal section HTML builder ─────────────────────────────────────────────
 
 export function buildJournalHTML(entries?: JournalEntry[], captures?: QuickCapture[]): string {
@@ -14,11 +21,15 @@ export function buildJournalHTML(entries?: JournalEntry[], captures?: QuickCaptu
     for (const entry of entries!) {
       if (!entry.notes && entry.photos.length === 0) continue;
       const photosHTML = entry.photos.length > 0
-        ? `<div class="journal-photos">${entry.photos.map(p => `
+        ? `<div class="journal-photos">${entry.photos.map(p => {
+            const img = safePhotoImg(p.dataUrl, p.caption);
+            if (!img) return '';
+            return `
             <figure class="journal-photo">
-              <img src="${p.dataUrl}" alt="${escapeHtml(p.caption || '')}" />
+              ${img}
               ${p.caption ? `<figcaption>${escapeHtml(p.caption)}</figcaption>` : ''}
-            </figure>`).join('')}</div>`
+            </figure>`;
+          }).join('')}</div>`
         : '';
       const ratingHTML = entry.rating ? `<span class="journal-rating">${'★'.repeat(entry.rating)}${'☆'.repeat(5 - entry.rating)}</span>` : '';
       parts.push(`
@@ -33,10 +44,11 @@ export function buildJournalHTML(entries?: JournalEntry[], captures?: QuickCaptu
   if (hasCaptures) {
     const captureItems = captures!.map(qc => {
       const timeStr = new Date(qc.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const photoHTML = qc.photo
+      const img = qc.photo ? safePhotoImg(qc.photo.dataUrl, qc.photo.caption) : '';
+      const photoHTML = img
         ? `<figure class="journal-photo capture-photo">
-            <img src="${qc.photo.dataUrl}" alt="${escapeHtml(qc.photo.caption || '')}" />
-            ${qc.photo.caption ? `<figcaption>${escapeHtml(qc.photo.caption)}</figcaption>` : ''}
+            ${img}
+            ${qc.photo?.caption ? `<figcaption>${escapeHtml(qc.photo.caption)}</figcaption>` : ''}
            </figure>`
         : '';
       const location = qc.autoTaggedLocation ? ` · ${escapeHtml(qc.autoTaggedLocation)}` : '';

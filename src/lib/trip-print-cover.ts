@@ -14,6 +14,7 @@ import type { WarningCategory } from './feasibility/types';
 import type { PrintCoverSummary } from './trip-summary-slices';
 import { formatCurrency, formatDistance } from './trip-print-formatters';
 import { formatDriveTime, getDriverName } from './driver-rotation';
+import { escapeHtml } from './utils';
 
 // ── Emoji map for warning categories ─────────────────────────────────────────
 
@@ -56,14 +57,14 @@ function buildHeroSection(
 
   // Subtitle already carries the date range; fall back to bare dates only if no subtitle.
   const belowTitle = tripSubtitle
-    ? `<div class="cover-subtitle">${tripSubtitle}</div>`
-    : (dateRange ? `<div class="cover-dates">${dateRange}</div>` : '');
+    ? `<div class="cover-subtitle">${escapeHtml(tripSubtitle)}</div>`
+    : (dateRange ? `<div class="cover-dates">${escapeHtml(dateRange)}</div>` : '');
 
   return `
     <div class="cover-hero">
-      <h1>${tripTitle}</h1>
+      <h1>${escapeHtml(tripTitle)}</h1>
       ${belowTitle}
-      ${tripRead ? `<div class="cover-read">${tripRead}</div>` : ''}
+      ${tripRead ? `<div class="cover-read">${escapeHtml(tripRead)}</div>` : ''}
       <div class="cover-meta">${metaParts.join('  •  ')}</div>
     </div>
   `;
@@ -147,8 +148,8 @@ function buildWarningsSection(feasibility: FeasibilityResult): string {
     const dayTag = w.dayNumber !== undefined ? ` — Day ${w.dayNumber}` : '';
     return `
       <div class="cover-warning-item">
-        <div class="cover-warning-msg">${emoji} ${w.message}${dayTag}</div>
-        ${w.suggestion ? `<div class="cover-warning-tip">${w.suggestion}</div>` : ''}
+        <div class="cover-warning-msg">${emoji} ${escapeHtml(w.message)}${dayTag}</div>
+        ${w.suggestion ? `<div class="cover-warning-tip">${escapeHtml(w.suggestion)}</div>` : ''}
       </div>
     `;
   }).join('');
@@ -184,7 +185,7 @@ function buildPacingSection(
     const tankStr = settings.units === 'metric'
       ? `${vehicle.tankSize}L tank`
       : `${vehicle.tankSize} gal tank`;
-    vehicleStr = `<div>${vehicle.year} ${vehicle.make} ${vehicle.model}  •  ${tankStr}</div>`;
+    vehicleStr = `<div>${escapeHtml(String(vehicle.year))} ${escapeHtml(vehicle.make)} ${escapeHtml(vehicle.model)}  •  ${tankStr}</div>`;
   }
 
   return `
@@ -215,7 +216,7 @@ function buildRosterSection(
     const s = statsById.get(driver);
     return `
       <tr>
-        <td>${getDriverName(driver, settings.driverNames)}</td>
+        <td>${escapeHtml(getDriverName(driver, settings.driverNames))}</td>
         <td>${s ? formatDriveTime(s.totalMinutes) : '—'}</td>
         <td>${s ? formatDistance(s.totalKm, units) : '—'}</td>
         <td>${s ? s.segmentCount : '—'}</td>
@@ -281,7 +282,7 @@ export function buildCoverPageHTML(
   return `
     <div class="cover-page">
       <div class="cover-brand">
-        ${logoUrl ? `<img src="${logoUrl}" alt="M.E.E." class="cover-brand-logo" />` : ''}
+        ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="M.E.E." class="cover-brand-logo" />` : ''}
         <div class="cover-brand-text">
           <div class="cover-brand-name">My Experience Engine (M.E.E)</div>
           <div class="cover-brand-tagline">Your MEE time${meeTimeStr}</div>
