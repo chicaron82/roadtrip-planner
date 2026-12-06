@@ -30,7 +30,6 @@ export default defineConfig({
             return 'vendor'
           }
 
-          if (id.includes('/src/components/Map/')) return 'map-feature'
           if (id.includes('/src/lib/hub-seed-data.ts')) return 'hub-seed'
         },
       },

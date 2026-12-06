@@ -12,7 +12,7 @@ import { createCustomIcon, createDeclaredWaypointIcon, createPassiveWaypointIcon
 import { MapUpdater, MapClickHandler } from './MapHelpers';
 import { FlyoverTrigger } from './FlyoverTrigger';
 import { findNearestSegment } from './map-utils';
-import { useMapPresentationModel } from '../../hooks';
+import { useMapPresentationModel } from '../../hooks/map/useMapPresentationModel';
 import { AdventureRadiusLayer } from './AdventureRadiusLayer';
 
 interface AlternateRouteGeometry {

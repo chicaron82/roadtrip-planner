@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Map } from '../../components/Map/Map';
+import type { Map } from '../../components/Map/Map';
 import type { TripMode, RouteStrategy } from '../../types';
 import type { MapRouteDetails } from '../../lib/trip-summary-slices';
 
